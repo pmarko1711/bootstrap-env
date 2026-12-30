@@ -2,8 +2,6 @@ name: Test
 
 on:
   push:
-    branches: [main]
-  pull_request:
   schedule:
     # Monthly, to notice when an operating system or GitHub's packages change.
     - cron: "17 5 3 * *"
