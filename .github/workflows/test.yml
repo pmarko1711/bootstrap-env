@@ -1,0 +1,48 @@
+name: Test
+
+on:
+  push:
+  schedule:
+    # Monthly, to notice when an operating system or GitHub's packages change.
+    - cron: "17 5 3 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: shellcheck ./*.sh tests/*.sh
+
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ubuntu:24.04
+            prepare: apt-get update -q && apt-get install -y -q curl ca-certificates
+          - image: ubuntu:26.04
+            prepare: apt-get update -q && apt-get install -y -q curl ca-certificates
+          - image: debian:13
+            prepare: apt-get update -q && apt-get install -y -q curl ca-certificates
+          - image: amazonlinux:2023
+            prepare: dnf install -y -q tar gzip
+    container: ${{ matrix.image }}
+    steps:
+      - run: ${{ matrix.prepare }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: bash setup-github-dotfiles.sh --tools-only
+      - run: git --version && gh --version
+      - run: bash tests/run.sh
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: brew uninstall gh || true
+      - run: /bin/bash setup-github-dotfiles.sh --tools-only
+      - run: git --version && gh --version
+      - run: /bin/bash tests/run.sh
