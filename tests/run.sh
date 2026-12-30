@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Runs bootstrap.sh against a local fake of GitHub, in throwaway home folders.
-# Needs git, ssh-keygen and nothing else. Touches nothing outside a temp folder.
+# Needs only git. Touches nothing outside a temp folder.
 
 set -euo pipefail
 
@@ -18,14 +18,13 @@ check() {
 not() { ! "$@"; }
 has() { grep -qF -- "$2" "$1"; }
 
-# --- Fake GitHub: local repo, git redirect, stub gh and curl ----------------
+# --- Fake GitHub: local repo, git redirect, stub gh ----------------
 
 export GIT_CONFIG_NOSYSTEM=0 GIT_CONFIG_SYSTEM="$WORK/system.gitconfig"
 git config -f "$GIT_CONFIG_SYSTEM" user.name test
 git config -f "$GIT_CONFIG_SYSTEM" user.email test@example.com
 git config -f "$GIT_CONFIG_SYSTEM" init.defaultBranch main
-git config -f "$GIT_CONFIG_SYSTEM" --add "url.$WORK/remote/.insteadOf" "https://github.com/"
-git config -f "$GIT_CONFIG_SYSTEM" --add "url.$WORK/remote/.insteadOf" "git@github.com:"
+git config -f "$GIT_CONFIG_SYSTEM" "url.$WORK/remote/.insteadOf" "https://github.com/"
 
 src="$WORK/src"
 git init -q "$src"
@@ -46,11 +45,7 @@ cat >"$WORK/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 if [ "$1 $2" = "auth setup-git" ]; then git config --global credential.test gh; fi
 STUB
-cat >"$WORK/bin/curl" <<'STUB'
-#!/usr/bin/env bash
-echo '{ "ssh_keys": [ "ssh-ed25519 AAAAfake", "ssh-rsa AAAAother" ] }'
-STUB
-chmod +x "$WORK/bin/gh" "$WORK/bin/curl"
+chmod +x "$WORK/bin/gh"
 
 new_home() { HOME="$WORK/home-$1"; export HOME; mkdir -p "$HOME"; }
 run() { env -u SUDO_USER -u GIT_CONFIG_GLOBAL SHELL=/bin/bash PATH="$WORK/bin:$PATH" "$BASH" "$ROOT/bootstrap.sh" "$@" >"$HOME/log" 2>&1; }
@@ -112,19 +107,9 @@ new_home foreign
 mkdir "$HOME/.dotfiles"
 check "foreign ~/.dotfiles: refuses" not run
 
-new_home readonly
-check "read-only: succeeds" run --read-only
-check "read-only: files are there" has "$HOME/.config/zsh/aliases" newer
-check "read-only: pins GitHub's host key" has "$HOME/.ssh/dotfiles_known_hosts" "github.com ssh-ed25519 AAAAfake"
-check "read-only: later pulls use the key" has "$HOME/.dotfiles/config" dotfiles_deploy
-check "read-only: gh is not used" not test -e "$HOME/.gitconfig.local"
-check "read-only: second run succeeds" run --read-only
-check "changing mode: refuses" not run
-
 new_home options
 check "--help works" run --help
 check "unknown option: refuses" not run --nope
-check "two modes: refuses" not run --read-only --tools-only
 check "nothing was created" not test -e "$HOME/.dotfiles"
 
 if [ "$failures" -gt 0 ]; then printf '\n%s failed\n' "$failures"; exit 1; fi

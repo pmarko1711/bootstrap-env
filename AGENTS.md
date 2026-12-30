@@ -11,7 +11,7 @@ bash tests/run.sh
 ```
 
 The tests use a fake GitHub and throwaway home folders, so they are safe to run
-anywhere. They don't cover installing packages. CI does, on real Ubuntu, Amazon
+anywhere. They don't cover installing packages. CI does, on Ubuntu, Debian, Amazon
 Linux 2023 and macOS.
 
 Don't run `bootstrap.sh` itself to test a change: it installs packages and
@@ -29,6 +29,22 @@ changes the home folder.
 - Never overwrite or delete a user's file. Move it to the backup folder.
 - Read answers from `/dev/tty`. Standard input may be the script itself.
 - Never write to `~/.gitconfig`. The dotfiles track it.
-- Amazon Linux 2 is deliberately not supported.
+- GitHub access is `gh` over HTTPS. Don't add SSH.
 
 Add a test to `tests/run.sh` for any change in behaviour.
+
+## Decisions
+
+`docs/adr/` records decisions and the reasons for them. Read the relevant one
+before changing something it covers. To change a decision, add a new record that
+replaces the old one, and mark the old one as superseded. Don't rewrite it.
+
+Only decisions about this repo go here.
+
+## Related repos
+
+- [homerepo](https://github.com/pmarko1711/homerepo): the owner's home repo.
+- [dotfiles](https://github.com/pmarko1711/dotfiles): what this script sets up.
+
+Either may be private. If you can't open one, carry on without it and say so.
+Never copy anything from them into this repo.

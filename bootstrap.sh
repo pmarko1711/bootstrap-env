@@ -8,21 +8,17 @@ set -euo pipefail
 
 DOTFILES_REPO="${DOTFILES_REPO:-pmarko1711/dotfiles}"
 DOTFILES_DIR="$HOME/.dotfiles"
-DEPLOY_KEY="$HOME/.ssh/dotfiles_deploy"
-KNOWN_HOSTS="$HOME/.ssh/dotfiles_known_hosts"
 
-MODE="full"
+TOOLS_ONLY=""
 OS=""
 SUDO=""
 TMP=""
 
 usage() {
     cat <<'USAGE'
-Usage: bootstrap.sh [--read-only | --tools-only] [--help]
+Usage: bootstrap.sh [--tools-only] [--help]
 
   (no option)   Install git and gh, log in to GitHub, set up dotfiles.
-  --read-only   For servers. No GitHub login: uses an SSH key that can only
-                read the dotfiles repo.
   --tools-only  Only install git and gh.
 
 Environment:
@@ -94,15 +90,6 @@ ensure_git() {
     have git || install_packages git
 }
 
-ensure_ssh() {
-    if have ssh && have ssh-keygen; then return; fi
-    case "$OS" in
-        debian) install_packages openssh-client ;;
-        amazon) install_packages openssh-clients ;;
-        *) die "ssh is missing" ;;
-    esac
-}
-
 ensure_gh() {
     if have gh; then return; fi
     case "$OS" in
@@ -153,54 +140,10 @@ login_github() {
     gh auth setup-git --hostname github.com
 }
 
-deploy_ssh() {
-    printf 'ssh -i "%s" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="%s"' \
-        "$DEPLOY_KEY" "$KNOWN_HOSTS"
-}
-
-can_read_dotfiles() {
-    GIT_SSH_COMMAND="$(deploy_ssh) -o BatchMode=yes" \
-        git ls-remote "git@github.com:$DOTFILES_REPO.git" HEAD >/dev/null 2>&1
-}
-
-setup_deploy_key() {
-    mkdir -p "$HOME/.ssh"
-    chmod 700 "$HOME/.ssh"
-    # GitHub publishes its SSH host key over HTTPS, so there is no need to
-    # trust whatever answers first.
-    if [ ! -s "$KNOWN_HOSTS" ]; then
-        local host_key
-        host_key="$(curl -fsSL https://api.github.com/meta | grep -o 'ssh-ed25519 [A-Za-z0-9+/=]*' | head -n 1)" ||
-            die "could not get GitHub's SSH host key from https://api.github.com/meta"
-        printf 'github.com %s\n' "$host_key" >"$KNOWN_HOSTS"
-    fi
-    if [ ! -f "$DEPLOY_KEY" ]; then
-        info "Creating an SSH key for the dotfiles repo"
-        ssh-keygen -q -t ed25519 -N "" -C "dotfiles@$(uname -n)" -f "$DEPLOY_KEY"
-    fi
-    if can_read_dotfiles; then return; fi
-
-    printf '\nAdd this key at https://github.com/%s/settings/keys/new\n' "$DOTFILES_REPO"
-    printf 'Leave "Allow write access" unticked.\n\n%s\n\n' "$(cat "$DEPLOY_KEY.pub")"
-    has_tty || die "add the key, then run this again"
-    while ! can_read_dotfiles; do
-        printf 'Press Enter when you have added it (Ctrl-C to stop): '
-        read -r _ </dev/tty
-        can_read_dotfiles || warn "GitHub does not accept the key yet"
-    done
-}
-
 # --- Dotfiles --------------------------------------------------------------
 
 clone_dotfiles() {
-    local url
-    if [ "$MODE" = "read-only" ]; then
-        url="git@github.com:$DOTFILES_REPO.git"
-        GIT_SSH_COMMAND="$(deploy_ssh)"
-        export GIT_SSH_COMMAND
-    else
-        url="https://github.com/$DOTFILES_REPO.git"
-    fi
+    local url="https://github.com/$DOTFILES_REPO.git"
 
     if [ -e "$DOTFILES_DIR" ]; then
         local current
@@ -216,9 +159,6 @@ clone_dotfiles() {
     git clone -q --bare "$url" "$partial"
     git --git-dir="$partial" config status.showUntrackedFiles no
     git --git-dir="$partial" config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
-    if [ "$MODE" = "read-only" ]; then
-        git --git-dir="$partial" config core.sshCommand "$(deploy_ssh)"
-    fi
     git --git-dir="$partial" fetch -q origin
     local branch
     branch="$(git --git-dir="$partial" symbolic-ref --short HEAD)"
@@ -276,9 +216,7 @@ load_from_shell() {
 main() {
     while [ $# -gt 0 ]; do
         case "$1" in
-            --read-only|--tools-only)
-                [ "$MODE" = "full" ] || die "choose only one of --read-only and --tools-only"
-                MODE="${1#--}" ;;
+            --tools-only) TOOLS_ONLY="yes" ;;
             -h|--help) usage; return ;;
             *) usage >&2; die "unknown option: $1" ;;
         esac
@@ -294,15 +232,9 @@ main() {
     have curl || die "curl is missing"
     ensure_git
 
-    if [ "$MODE" = "read-only" ]; then
-        ensure_ssh
-        setup_deploy_key
-    else
-        ensure_gh
-        if [ "$MODE" = "tools-only" ]; then info "Done"; return; fi
-        login_github
-    fi
-
+    ensure_gh
+    if [ -n "$TOOLS_ONLY" ]; then info "Done"; return; fi
+    login_github
     clone_dotfiles
     check_out_dotfiles
     load_from_shell

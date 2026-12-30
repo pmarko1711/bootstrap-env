@@ -26,6 +26,8 @@ jobs:
             prepare: apt-get update -q && apt-get install -y -q curl ca-certificates
           - image: ubuntu:26.04
             prepare: apt-get update -q && apt-get install -y -q curl ca-certificates
+          - image: debian:13
+            prepare: apt-get update -q && apt-get install -y -q curl ca-certificates
           - image: amazonlinux:2023
             prepare: dnf install -y -q tar gzip
     container: ${{ matrix.image }}

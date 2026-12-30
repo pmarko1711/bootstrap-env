@@ -6,26 +6,16 @@ later) machine: installs `git` and `gh`, logs in to GitHub, and sets up my
 
 ## Use
 
-On my own computers:
-
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/pmarko1711/bootstrap-env/main/bootstrap.sh)"
 ```
 
-On servers, and anything shared or short-lived:
+The `gh` login can reach all my repos, private ones too. On a machine I stop
+using, run `gh auth logout`. To revoke it from elsewhere: GitHub Settings >
+Applications > Authorized OAuth Apps > GitHub CLI, which logs out every machine.
 
-```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/pmarko1711/bootstrap-env/main/bootstrap.sh)" bootstrap --read-only
-```
-
-| | Default | `--read-only` |
-|---|---|---|
-| Access | `gh` login | SSH key made on that machine |
-| Can reach | All my repos, private ones too | Only the dotfiles repo |
-| Can push | Yes | No |
-| To revoke | GitHub Settings > Applications > GitHub CLI | Dotfiles repo > Settings > Deploy keys |
-
-`--tools-only` installs `git` and `gh` and stops there.
+Add `bootstrap --tools-only` after the closing quote to install `git` and `gh`
+and stop there.
 
 ## What it changes
 
@@ -39,3 +29,5 @@ Running it again is safe. It pulls the latest dotfiles and keeps local edits.
 
 If something can't be installed automatically, such as Apple's command line
 tools, it says what to do and stops. Do that, then run it again.
+
+Why things are the way they are: [docs/adr](docs/adr).
