@@ -41,7 +41,7 @@ Add a test to `tests/run.sh` for any change in behaviour.
 
 1. Check that it belongs here: see `docs/adr/0001`. If it can wait until after the
    GitHub login, suggest a private repo instead.
-2. Look at `homerepo` first (see Related repos).
+2. Look at `homerepo` first (see Home repo).
 3. Put it in the top folder with a name that says what it does, like
    `setup-github-dotfiles.sh`, and add it to the table in `README.md`, the tests
    and CI.
@@ -56,13 +56,19 @@ replaces the old one, and mark the old one as superseded. Don't rewrite it.
 
 Only decisions about this repo go here.
 
+## Home repo
+
+My shared context and skills are in `homerepo` (private):
+https://github.com/pmarko1711/homerepo, usually cloned at `../homerepo`.
+Read its AGENTS.md if you can open it. If not, carry on without it.
+
+Read it before adding a script or changing how one works, so that the two fit
+together. Never copy anything from it into this repo.
+
 ## Related repos
 
-- [homerepo](https://github.com/pmarko1711/homerepo): the owner's home repo. Read
-  it before adding a script or changing how one works, so that the two fit
-  together. It may still be empty.
 - [dotfiles](https://github.com/pmarko1711/dotfiles): what
   `setup-github-dotfiles.sh` sets up.
 
-Either may be private. If you can't open one, carry on without it and say so.
-Never copy anything from them into this repo.
+It may be private. If you can't open it, carry on without it and say so.
+Never copy anything from it into this repo.
