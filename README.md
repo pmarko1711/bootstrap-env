@@ -1,10 +1,13 @@
 # bootstrap-env
 
-One command to set up a new Ubuntu, Debian, macOS or Amazon Linux (2023 or
-later) machine: installs `git` and `gh`, logs in to GitHub, and sets up my
-[dotfiles](https://github.com/pmarko1711/dotfiles).
+Scripts that a new machine needs before it can reach my private repos. They run
+on Ubuntu, Debian, macOS and Amazon Linux (2023 or later).
 
-## Use
+| Script | What it does |
+|---|---|
+| [`bootstrap.sh`](bootstrap.sh) | Installs `git` and `gh`, logs in to GitHub, sets up my [dotfiles](https://github.com/pmarko1711/dotfiles) |
+
+## bootstrap.sh
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/pmarko1711/bootstrap-env/main/bootstrap.sh)"
@@ -17,7 +20,20 @@ Applications > Authorized OAuth Apps > GitHub CLI, which logs out every machine.
 Add `bootstrap --tools-only` after the closing quote to install `git` and `gh`
 and stop there.
 
-## What it changes
+### From another script
+
+`--with-token` reads a GitHub token from standard input instead of asking:
+
+```bash
+some-command-that-prints-a-token | bash bootstrap.sh --with-token
+```
+
+Download the script first, as above. With `curl ... | bash`, standard input is
+the script itself. The token is stored on the machine, so for servers use a
+fine-grained token that can only read the repos the machine needs, including the
+dotfiles.
+
+### What it changes
 
 - Dotfiles are a bare repo in `~/.dotfiles`, with the home folder as work tree.
 - Existing files that differ move to `~/.dotfiles-backup/<date>/`.

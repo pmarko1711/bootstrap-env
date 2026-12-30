@@ -43,7 +43,10 @@ git clone -q --bare "$src" "$WORK/remote/pmarko1711/dotfiles.git"
 mkdir "$WORK/bin"
 cat >"$WORK/bin/gh" <<'STUB'
 #!/usr/bin/env bash
-if [ "$1 $2" = "auth setup-git" ]; then git config --global credential.test gh; fi
+case "$*" in
+    "auth setup-git"*) git config --global credential.test gh ;;
+    *--with-token*) cat >"$HOME/token-seen" ;;
+esac
 STUB
 chmod +x "$WORK/bin/gh"
 
@@ -107,9 +110,24 @@ new_home foreign
 mkdir "$HOME/.dotfiles"
 check "foreign ~/.dotfiles: refuses" not run
 
+new_home token
+with_token() { printf '%s' "$1" | run --with-token; }
+check "token: succeeds" with_token "tok123"
+check "token: gh gets it" has "$HOME/token-seen" tok123
+check "token: is not printed" not has "$HOME/log" tok123
+check "token: files are there" has "$HOME/.config/zsh/aliases" newer
+check "token: empty is refused" not with_token ""
+
+new_home noaccess
+export DOTFILES_REPO=pmarko1711/missing
+check "unreadable dotfiles repo: refuses" not run
+check "unreadable dotfiles repo: says why" has "$HOME/log" "Can this GitHub login read it?"
+unset DOTFILES_REPO
+
 new_home options
 check "--help works" run --help
 check "unknown option: refuses" not run --nope
+check "--with-token and --tools-only: refuses" not run --with-token --tools-only
 check "nothing was created" not test -e "$HOME/.dotfiles"
 
 if [ "$failures" -gt 0 ]; then printf '\n%s failed\n' "$failures"; exit 1; fi

@@ -10,15 +10,19 @@ DOTFILES_REPO="${DOTFILES_REPO:-pmarko1711/dotfiles}"
 DOTFILES_DIR="$HOME/.dotfiles"
 
 TOOLS_ONLY=""
+WITH_TOKEN=""
+TOKEN=""
 OS=""
 SUDO=""
 TMP=""
 
 usage() {
     cat <<'USAGE'
-Usage: bootstrap.sh [--tools-only] [--help]
+Usage: bootstrap.sh [--with-token | --tools-only] [--help]
 
   (no option)   Install git and gh, log in to GitHub, set up dotfiles.
+  --with-token  Read a GitHub token from standard input instead of asking you
+                to log in. For scripts that set up machines.
   --tools-only  Only install git and gh.
 
 Environment:
@@ -130,10 +134,16 @@ login_github() {
     # ~/.gitconfig.local, which ~/.gitconfig includes.
     export GIT_CONFIG_GLOBAL="$HOME/.gitconfig.local"
     touch "$GIT_CONFIG_GLOBAL"
-    if gh auth status --hostname github.com >/dev/null 2>&1; then
+    if [ -n "$TOKEN" ]; then
+        info "Logging in to GitHub with the given token"
+        # gh refuses to store a login while these are set.
+        unset GH_TOKEN GITHUB_TOKEN
+        printf '%s\n' "$TOKEN" | gh auth login --hostname github.com --with-token ||
+            die "GitHub did not accept the token"
+    elif gh auth status --hostname github.com >/dev/null 2>&1; then
         info "Already logged in to GitHub"
     else
-        has_tty || die "GitHub login needs a terminal. Run this in one, or set GH_TOKEN"
+        has_tty || die "GitHub login needs a terminal. Run this in one, or use --with-token"
         info "Logging in to GitHub. You can enter the code in a browser on any device"
         gh auth login --hostname github.com --git-protocol https --web </dev/tty
     fi
@@ -156,7 +166,8 @@ clone_dotfiles() {
     # Clone next to the target, so an interrupted clone never looks finished.
     local partial="$DOTFILES_DIR.partial"
     rm -rf "$partial"
-    git clone -q --bare "$url" "$partial"
+    GIT_TERMINAL_PROMPT=0 git clone -q --bare "$url" "$partial" ||
+        die "could not clone $DOTFILES_REPO. Can this GitHub login read it?"
     git --git-dir="$partial" config status.showUntrackedFiles no
     git --git-dir="$partial" config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
     git --git-dir="$partial" fetch -q origin
@@ -217,6 +228,7 @@ main() {
     while [ $# -gt 0 ]; do
         case "$1" in
             --tools-only) TOOLS_ONLY="yes" ;;
+            --with-token) WITH_TOKEN="yes" ;;
             -h|--help) usage; return ;;
             *) usage >&2; die "unknown option: $1" ;;
         esac
@@ -226,12 +238,19 @@ main() {
         die "do not run this with sudo. It asks for sudo when it needs it"
     fi
 
+    if [ -n "$WITH_TOKEN" ]; then
+        [ -z "$TOOLS_ONLY" ] || die "choose only one of --with-token and --tools-only"
+        [ ! -t 0 ] || die "--with-token reads the token from standard input, so pipe it in"
+        # Before anything else can read standard input.
+        IFS= read -r TOKEN || [ -n "$TOKEN" ] || die "no token on standard input"
+        [ -n "$TOKEN" ] || die "the token is empty"
+    fi
+
     TMP="$(mktemp -d)"
     trap cleanup EXIT
     detect_os
     have curl || die "curl is missing"
     ensure_git
-
     ensure_gh
     if [ -n "$TOOLS_ONLY" ]; then info "Done"; return; fi
     login_github
