@@ -18,7 +18,7 @@ TMP=""
 
 usage() {
     cat <<'USAGE'
-Usage: bootstrap.sh [--with-token | --tools-only] [--help]
+Usage: setup-github-dotfiles.sh [--with-token | --tools-only] [--help]
 
   (no option)   Install git and gh, log in to GitHub, set up dotfiles.
   --with-token  Read a GitHub token from standard input instead of asking you

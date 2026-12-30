@@ -5,19 +5,19 @@ on Ubuntu, Debian, macOS and Amazon Linux (2023 or later).
 
 | Script | What it does |
 |---|---|
-| [`bootstrap.sh`](bootstrap.sh) | Installs `git` and `gh`, logs in to GitHub, sets up my [dotfiles](https://github.com/pmarko1711/dotfiles) |
+| [`setup-github-dotfiles.sh`](setup-github-dotfiles.sh) | Installs `git` and `gh`, logs in to GitHub, sets up my [dotfiles](https://github.com/pmarko1711/dotfiles) |
 
-## bootstrap.sh
+## setup-github-dotfiles.sh
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/pmarko1711/bootstrap-env/main/bootstrap.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/pmarko1711/bootstrap-env/main/setup-github-dotfiles.sh)"
 ```
 
 The `gh` login can reach all my repos, private ones too. On a machine I stop
 using, run `gh auth logout`. To revoke it from elsewhere: GitHub Settings >
 Applications > Authorized OAuth Apps > GitHub CLI, which logs out every machine.
 
-Add `bootstrap --tools-only` after the closing quote to install `git` and `gh`
+Add `setup --tools-only` after the closing quote to install `git` and `gh`
 and stop there.
 
 ### From another script
@@ -25,7 +25,7 @@ and stop there.
 `--with-token` reads a GitHub token from standard input instead of asking:
 
 ```bash
-some-command-that-prints-a-token | bash bootstrap.sh --with-token
+some-command-that-prints-a-token | bash setup-github-dotfiles.sh --with-token
 ```
 
 Download the script first, as above. With `curl ... | bash`, standard input is

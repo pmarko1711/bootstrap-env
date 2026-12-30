@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Scripts that a new machine needs before it can reach private repos. Today there is
-one, `bootstrap.sh`: git, GitHub access, dotfiles. More may follow. See `README.md`
-for what they do from the user's side.
+one, `setup-github-dotfiles.sh`: git, GitHub access, dotfiles. More may follow.
+See `README.md` for what they do from the user's side.
 
 ## Check your changes
 
@@ -42,8 +42,9 @@ Add a test to `tests/run.sh` for any change in behaviour.
 1. Check that it belongs here: see `docs/adr/0001`. If it can wait until after the
    GitHub login, suggest a private repo instead.
 2. Look at `homerepo` first (see Related repos).
-3. Put it in the top folder with a name that says what it does, and add it to the
-   table in `README.md`, the tests and CI.
+3. Put it in the top folder with a name that says what it does, like
+   `setup-github-dotfiles.sh`, and add it to the table in `README.md`, the tests
+   and CI.
 4. Repeat a few lines rather than share a file between scripts. If that gets out of
    hand, write a decision record before changing it.
 
@@ -60,7 +61,8 @@ Only decisions about this repo go here.
 - [homerepo](https://github.com/pmarko1711/homerepo): the owner's home repo. Read
   it before adding a script or changing how one works, so that the two fit
   together. It may still be empty.
-- [dotfiles](https://github.com/pmarko1711/dotfiles): what `bootstrap.sh` sets up.
+- [dotfiles](https://github.com/pmarko1711/dotfiles): what
+  `setup-github-dotfiles.sh` sets up.
 
 Either may be private. If you can't open one, carry on without it and say so.
 Never copy anything from them into this repo.

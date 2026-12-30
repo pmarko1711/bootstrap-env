@@ -14,12 +14,14 @@ are not secret and still nobody else's business, such as SSH host settings.
 Split the two:
 
 - `bootstrap-env` is public. It holds scripts that a machine needs before it can
-  reach private repos. Today that is one script, `bootstrap.sh`. There may be more.
+  reach private repos. Today that is one script, `setup-github-dotfiles.sh`. There
+  may be more.
 - A script that can wait until after the GitHub login belongs in a private repo,
   unless there is a reason for it to be public.
 - `dotfiles` is private. It is cloned after logging in.
 
-`dotfiles` becomes private once `bootstrap.sh` has worked on a real new machine.
+`dotfiles` becomes private once `setup-github-dotfiles.sh` has worked on a real
+new machine.
 
 ## Alternatives
 

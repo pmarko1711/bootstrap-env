@@ -10,8 +10,8 @@ GitHub token. Nobody is there to enter a login code.
 
 ## Decision
 
-`bootstrap.sh --with-token` reads the token from standard input and passes it to
-`gh auth login --with-token`, which stores it.
+`setup-github-dotfiles.sh --with-token` reads the token from standard input and
+passes it to `gh auth login --with-token`, which stores it.
 
 ## Alternatives
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Runs bootstrap.sh against a local fake of GitHub, in throwaway home folders.
+# Runs setup-github-dotfiles.sh against a local fake of GitHub, in throwaway home folders.
 # Needs only git. Touches nothing outside a temp folder.
 
 set -euo pipefail
@@ -51,7 +51,7 @@ STUB
 chmod +x "$WORK/bin/gh"
 
 new_home() { HOME="$WORK/home-$1"; export HOME; mkdir -p "$HOME"; }
-run() { env -u SUDO_USER -u GIT_CONFIG_GLOBAL SHELL=/bin/bash PATH="$WORK/bin:$PATH" "$BASH" "$ROOT/bootstrap.sh" "$@" >"$HOME/log" 2>&1; }
+run() { env -u SUDO_USER -u GIT_CONFIG_GLOBAL SHELL=/bin/bash PATH="$WORK/bin:$PATH" "$BASH" "$ROOT/setup-github-dotfiles.sh" "$@" >"$HOME/log" 2>&1; }
 dot() { git --git-dir="$HOME/.dotfiles" --work-tree="$HOME" "$@"; }
 backup_of() { cat "$HOME"/.dotfiles-backup/*/"$1"; }
 
