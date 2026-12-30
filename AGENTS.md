@@ -21,6 +21,7 @@ change the home folder.
 ## Rules
 
 - This repo is public. No secrets, host names or other personal details.
+- Never copy anything from a private repo into this one.
 - Each script is one file, because it is run straight from `curl`.
 - Scripts must work in bash 3.2 (macOS): no associative arrays, `mapfile` or
   `${var,,}`. Expanding an empty array under `set -u` fails there too.
