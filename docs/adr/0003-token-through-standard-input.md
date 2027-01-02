@@ -1,25 +1,17 @@
-# 3. Scripts get a GitHub token through standard input
-
-- Status: accepted
-- Date: 2026-12-30
-
-## Context
+# Scripts get a GitHub token through standard input
 
 Some machines, such as containers, are created by a script that already has a
-GitHub token. Nobody is there to enter a login code.
-
-## Decision
-
+GitHub token, and nobody is there to enter a login code. So
 `setup-github-dotfiles.sh --with-token` reads the token from standard input and
 passes it to `gh auth login --with-token`, which stores it.
 
-## Alternatives
+## Considered Options
 
-- **As an argument, `--token abc`.** Other users on the machine can see it in the
+- **As an argument, `--token abc`**: other users on the machine can see it in the
   process list, and it ends up in shell history and logs.
-- **As the `GH_TOKEN` environment variable.** Works for one run, but nothing is
+- **As the `GH_TOKEN` environment variable**: works for one run, but nothing is
   stored, so a later `git pull` would fail.
-- **As a file.** The caller has to create it safely and remember to delete it.
+- **As a file**: the caller has to create it safely and remember to delete it.
 
 ## Consequences
 

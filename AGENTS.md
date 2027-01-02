@@ -52,8 +52,9 @@ Add a test to `tests/run.sh` for any change in behaviour.
 ## Decisions
 
 `docs/adr/` records decisions and the reasons for them. Read the relevant one
-before changing something it covers. To change a decision, add a new record that
-replaces the old one, and mark the old one as superseded. Don't rewrite it.
+before changing something it covers. To change a decision, write a new ADR that
+names the old approach, and delete the old one. Git keeps it. Keep them short: what
+we decided and why.
 
 Only decisions about this repo go here.
 
