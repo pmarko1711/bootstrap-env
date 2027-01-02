@@ -1,28 +1,18 @@
-# 2. Support Debian, Ubuntu, Amazon Linux 2023 and macOS
+# Support Debian, Ubuntu, Amazon Linux 2023 and macOS
 
-- Status: accepted
-- Date: 2026-12-30
-
-## Context
-
-Each supported system needs its own way to install packages, and its own testing.
-New machines are nearly always Ubuntu, macOS or Amazon Linux.
-
-## Decision
-
-These are the systems for every script in this repo. `setup-github-dotfiles.sh`
-supports all of them, and CI tests each one:
-
-| System | Packages from |
-|---|---|
-| Debian and Ubuntu | `apt`, with GitHub's repository for `gh` |
-| Amazon Linux 2023 and later | `dnf`, with GitHub's repository for `gh` |
-| macOS | Apple's command line tools for `git`, Homebrew for `gh` |
+Each supported system needs its own way to install packages and its own testing,
+and new machines are nearly always Ubuntu, macOS or Amazon Linux. So scripts here
+support Debian and Ubuntu (`apt`), Amazon Linux 2023 and later (`dnf`) and macOS
+(Apple's command line tools for `git`, Homebrew for `gh`). On Linux, `gh` comes
+from GitHub's repository. CI tests each system. On anything else, a script stops
+before changing anything and says so.
 
 A later script may support fewer, if it only makes sense on some. It must say so in
-the README. On anything else, a script stops before changing anything and says so.
+the README.
 
-Amazon Linux 2 is left out. It uses `yum`, and no new machines are set up with it.
+## Considered Options
+
+- **Amazon Linux 2 too**: it uses `yum`, and no new machines are set up with it.
 
 ## Consequences
 

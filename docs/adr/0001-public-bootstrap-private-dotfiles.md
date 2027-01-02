@@ -1,34 +1,21 @@
-# 1. This repo is public, dotfiles are private
+# This repo is public, dotfiles are private
 
-- Status: accepted
-- Date: 2026-12-30
+A new machine has no GitHub login, so it can only download from a public repo. But
+the dotfiles should also hold things that are not secret and still nobody else's
+business, such as SSH host settings. So `bootstrap-env` is public and holds only
+scripts that a machine needs before it can reach private repos, and `dotfiles` is
+private and cloned after logging in. A script that can wait until after the GitHub
+login belongs in a private repo, unless there is a reason for it to be public.
 
-## Context
+`dotfiles` becomes private once `setup-github-dotfiles.sh` has worked on a real new
+machine.
 
-A new machine has no GitHub login, so it can only download from a public repo.
-The dotfiles were public for that reason. But they should also hold things that
-are not secret and still nobody else's business, such as SSH host settings.
+## Considered Options
 
-## Decision
-
-Split the two:
-
-- `bootstrap-env` is public. It holds scripts that a machine needs before it can
-  reach private repos. Today that is one script, `setup-github-dotfiles.sh`. There
-  may be more.
-- A script that can wait until after the GitHub login belongs in a private repo,
-  unless there is a reason for it to be public.
-- `dotfiles` is private. It is cloned after logging in.
-
-`dotfiles` becomes private once `setup-github-dotfiles.sh` has worked on a real
-new machine.
-
-## Alternatives
-
-- **One public repo.** Simplest, but there is no place for semi-private settings.
-- **One private repo.** Every new machine needs git, gh and a login set up by hand
+- **One public repo**: simplest, but there is no place for semi-private settings.
+- **One private repo**: every new machine needs git, gh and a login set up by hand
   first.
-- **Public dotfiles plus a second, private dotfiles repo.** Two repos to keep in
+- **Public dotfiles plus a second, private dotfiles repo**: two repos to keep in
   sync in the same home folder.
 
 ## Consequences
